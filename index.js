@@ -1,0 +1,269 @@
+import * as ST from '../../../../script.js';
+import * as EXT from '../../../extensions.js';
+
+const MOD = 'player_state';
+const RINGS = [['ขาว', '10+ ปี', '⚪'], ['เหลือง', '100+ ปี', '🟡'], ['ม่วง', '1,000+ ปี', '🟣'], ['ดำ', '10,000+ ปี', '⚫'], ['แดง', '100,000+ ปี', '🔴'], ['ส้มทอง', '500,000+ ปี', '🟠'], ['ทอง', '1,000,000 ปี', '🔆']];
+const EXT_BONE = 'ส่วนภายนอก';
+const BONES = ['หัว', 'ลำตัว', 'หลัง', 'แขนซ้าย', 'แขนขวา', 'ขาซ้าย', 'ขาขวา', EXT_BONE];
+const SP_NOTES = [['หลัก', 'หลัก'], ['วิญญาณยุทธ์คู่', 'วิญญาณยุทธ์คู่'], ['อื่นๆ', 'อื่นๆ (ระบุ)']];
+const subCount = t => (t >= 6 ? 3 : t >= 4 ? 1 : 0); // แดง/ส้มทอง = +1, ทอง(ล้านปี) = +3
+const uid = () => Math.random().toString(36).slice(2, 8);
+const D0 = () => ({ name: '', gender: 'ชาย', age: '', level: '', spirits: [], rings: [], skills: [], bones: [], others: [], gear: [], notes: '' });
+const DEF = { enabled: true, depth: 1, scan: false, scanDepth: 4, pos: null };
+
+function S() {
+    const es = EXT.extension_settings;
+    if (!es[MOD]) es[MOD] = {};
+    const s = es[MOD];
+    for (const k in DEF) if (s[k] === undefined) s[k] = DEF[k];
+    if (!s.data) s.data = {};
+    const d = s.data, z = D0();
+    for (const k in z) if (d[k] === undefined) d[k] = z[k];
+    // ย้ายข้อมูลจากเวอร์ชันเก่า
+    if (typeof d.items === 'string' && d.items.trim()) d.gear.push({ n: 'อุปกรณ์ (ย้ายจากช่องเดิม)', d: d.items.trim() });
+    delete d.items;
+    if (typeof d.spirit === 'string' && d.spirit.trim()) d.spirits.push({ id: uid(), n: d.spirit.trim(), note: 'หลัก', x: '', k: '' });
+    delete d.spirit;
+    d.spirits.forEach(x => { if (!x.id) x.id = uid(); });
+    return s;
+}
+
+/* ---------- ข้อความที่ส่งให้ AI ---------- */
+const keysOf = k => String(k || '').split(/[,\n]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+const spActive = (sp, text) => { const ks = keysOf(sp.k); return !ks.length || ks.some(k => text.includes(k)); };
+
+function skillLines(s, d, text) {
+    const sp = s.sp ? d.spirits.find(x => x.id === s.sp) : null;
+    if (sp && !spActive(sp, text)) return '';
+    const tag = sp && d.spirits.length > 1 && sp.n ? ` (${sp.n})` : '';
+    const R = RINGS[s.t], pre = s.r ? `ทักษะที่ ${s.r} ` : 'ทักษะ ', out = [];
+    if (s.n) out.push(`- ${pre}${s.n}${tag}${R ? ` [${R[0]} ${R[1]}]` : ''}${s.d ? `: ${s.d}` : ''}`);
+    (s.subs || []).slice(0, subCount(s.t)).forEach(u => { if (u.n) out.push(`- ${pre}${u.n}${tag}${u.d ? `: ${u.d}` : ''}`); });
+    return out.join('\n');
+}
+function boneAge(b) {
+    if (b.y === 'x') return b.ya ? `อายุ ${b.ya}` : '';
+    const R = RINGS[b.y]; return b.y !== '' && R ? `${R[0]} ${R[1]}` : '';
+}
+function build(d, text = '') {
+    const L = [];
+    const head = [d.name && `ชื่อ ${d.name}`, d.gender, d.age && `อายุ ${d.age}`, d.level && `ระดับ ${d.level}`].filter(Boolean).join(' | ');
+    if (head) L.push(head);
+    const sps = d.spirits.filter(x => x.n);
+    if (sps.length) L.push('วิญญาณยุทธ์: ' + sps.map(x => `${x.n}${x.note === 'อื่นๆ' ? (x.x ? ` (${x.x})` : '') : x.note ? ` (${x.note})` : ''}`).join(', '));
+    if (d.rings.length) L.push(`วงแหวน ${d.rings.length} วง: ` + d.rings.map((r, i) => `${i + 1}.${RINGS[r.t]?.[0] || '?'}${r.n ? `(${r.n})` : ''}`).join(', '));
+    const list = (t, a, f) => { const x = a.map(f).filter(Boolean); if (x.length) L.push(t + ':\n' + x.join('\n')); };
+    list('ทักษะวิญญาณ (เรียกว่า "ทักษะที่ N ตามด้วยชื่อ" ทักษะของวงเดียวกันใช้เลข N เดียวกัน)', d.skills, s => skillLines(s, d, text));
+    list('กระดูกวิญญาณ', d.bones, b => (b.n || b.a) && `- ${b.p === EXT_BONE ? `ภายนอก${b.x ? `(${b.x})` : ''}` : b.p}: ${b.n || ''}${boneAge(b) ? ` [${boneAge(b)}]` : ''}${b.a ? ` — ${b.a}` : ''}`);
+    list('ทักษะอื่น', d.others, o => o.n && `- ${o.n}${o.d ? `: ${o.d}` : ''}`);
+    list('อาวุธ/อุปกรณ์', d.gear, g => g.n && `- ${g.n}${g.d ? `: ${g.d}` : ''}`);
+    if (d.notes.trim()) L.push('อื่นๆ: ' + d.notes.trim());
+    if (!L.length) return '';
+    const gated = d.spirits.some(x => keysOf(x.k).length);
+    return '[Player character state. This is authoritative and overrides any older <TS_LV> pc tag. The player character can use only the abilities listed here.'
+        + (gated ? ' A spirit\'s skills are listed only while that spirit is mentioned in the recent messages.' : '') + ']\n' + L.join('\n');
+}
+
+function recentText(s, chat) {
+    const arr = Array.isArray(chat) ? chat : (EXT.getContext?.().chat || []);
+    return arr.slice(-Math.max(1, parseInt(s.scanDepth) || 4)).map(m => (m && m.mes) || '').join('\n').toLowerCase();
+}
+function compute(chat) { const s = S(); return build(s.data, recentText(s, chat)); }
+
+function apply(chat) {
+    try {
+        const s = S(), T = ST.extension_prompt_types || {}, R = ST.extension_prompt_roles || {};
+        ST.setExtensionPrompt(MOD, s.enabled ? compute(chat) : '', T.IN_CHAT ?? 1, Math.max(0, parseInt(s.depth) || 0), !!s.scan, R.SYSTEM ?? 0);
+    } catch (e) { console.error('[player-state]', e); }
+}
+// ถูกเรียกก่อนสร้าง prompt ทุกครั้ง (รวมถึง regenerate/swipe) เพื่อเช็คคีย์เวิร์ดจากข้อความล่าสุด
+globalThis.playerStateIntercept = async function (chat) { apply(chat); };
+
+function save() { ST.saveSettingsDebounced(); apply(); renderMeta(); }
+
+/* ---------- ตัวช่วยสร้าง UI ---------- */
+const h = (t, a = {}, ...k) => {
+    const e = document.createElement(t); let val;
+    for (const [n, v] of Object.entries(a)) {
+        if (n === 'class') e.className = v;
+        else if (n === 'value') val = v;
+        else if (n === 'checked') e.checked = v;
+        else if (n.startsWith('on')) e.addEventListener(n.slice(2), v);
+        else e.setAttribute(n, v);
+    }
+    e.append(...k.flat().filter(x => x != null));
+    if (val !== undefined) e.value = val;
+    return e;
+};
+const inp = (o, k, ph, type = 'text') => h('input', { type, placeholder: ph, value: String(o[k] ?? ''), oninput: e => { o[k] = e.target.value; save(); } });
+const area = (o, k, ph) => h('textarea', { placeholder: ph, value: o[k] ?? '', oninput: e => { o[k] = e.target.value; save(); } });
+const sel = (o, k, opts, cast, after) => h('select', { value: String(o[k] ?? ''), onchange: e => { o[k] = cast ? cast(e.target.value) : e.target.value; save(); if (after) after(); } },
+    opts.map(([v, t]) => h('option', { value: String(v) }, t)));
+const row = (label, ...c) => h('label', { class: 'ps-f' }, h('span', {}, label), ...c);
+
+function section(title, arr, mk, render, hintText, onStructure) {
+    const list = h('div');
+    const draw = () => list.replaceChildren(...arr.map((it, i) => h('div', { class: 'ps-card' },
+        h('button', { class: 'ps-x', type: 'button', onclick: () => { arr.splice(i, 1); save(); draw(); if (onStructure) onStructure(); } }, 'ลบ'),
+        render(it, i, draw))));
+    draw();
+    return h('div', { class: 'ps-sec' }, h('div', { class: 'ps-sh' }, title), hintText ? h('div', { class: 'ps-hint' }, hintText) : null, list,
+        h('button', { class: 'ps-add', type: 'button', onclick: () => { arr.push(mk()); save(); draw(); if (onStructure) onStructure(); } }, '+ เพิ่ม'));
+}
+
+function spiritCard(sp, i, draw) {
+    const n = inp(sp, 'n', 'ชื่อวิญญาณยุทธ์');
+    n.addEventListener('change', rebuild);
+    const nodes = [h('div', { class: 'ps-line' }, n, sel(sp, 'note', SP_NOTES, null, draw))];
+    if (sp.note === 'อื่นๆ') {
+        const x = inp(sp, 'x', 'หมายเหตุ เช่น วิญญาณยุทธ์ร่างที่ 2');
+        if (!sp.x) x.classList.add('ps-need');
+        x.addEventListener('input', () => x.classList.toggle('ps-need', !sp.x));
+        nodes.push(x);
+    }
+    nodes.push(inp(sp, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , เช่น ค้อนเฮ่าเทียน, เฮ่าเทียน'));
+    return nodes;
+}
+
+function skillCard(s, i, draw) {
+    if (s.t === undefined) s.t = 1;
+    if (s.r === undefined) s.r = '';
+    if (s.sp === undefined) s.sp = '';
+    if (!Array.isArray(s.subs)) s.subs = [];
+    const need = subCount(s.t);
+    while (s.subs.length < need) s.subs.push({ n: '', d: '' });
+    const sps = S().data.spirits.filter(x => x.n);
+    const nodes = [];
+    if (sps.length) nodes.push(sel(s, 'sp', [['', 'ไม่ผูกกับวิญญาณยุทธ์ใด (ส่งทุกข้อความ)'], ...sps.map(x => [x.id, `ของ: ${x.n}`])]));
+    nodes.push(
+        h('div', { class: 'ps-line' },
+            sel(s, 'r', [['', 'วงที่ ?'], ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => [x, `วงที่ ${x}`])], null, draw),
+            sel(s, 't', RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), Number, draw)),
+        inp(s, 'n', 'ชื่อทักษะ (ชื่อเต็ม)'), area(s, 'd', 'ผลของทักษะ'));
+    if (need) {
+        nodes.push(h('div', { class: 'ps-subs' },
+            h('div', { class: 'ps-hint' }, `ทักษะย่อยของวงนี้ (เรียกว่า "ทักษะที่ ${s.r || 'N'} ตามด้วยชื่อ")`),
+            s.subs.slice(0, need).map((u, j) => h('div', { class: 'ps-sub' }, inp(u, 'n', `ชื่อทักษะย่อย ${j + 1}`), area(u, 'd', 'ผลของทักษะ')))));
+    }
+    return nodes;
+}
+
+function boneCard(b, i, draw) {
+    if (b.y === undefined) b.y = '';
+    if (b.ya === undefined) b.ya = '';
+    return [
+        h('div', { class: 'ps-line' }, sel(b, 'p', BONES.map(x => [x, x]), null, draw), inp(b, 'n', 'ชื่อ/ที่มา')),
+        ...(b.p === EXT_BONE ? [inp(b, 'x', 'ระบุส่วนภายนอก เช่น หาง ปีก เขา')] : []),
+        h('div', { class: 'ps-line' }, sel(b, 'y', [['', 'อายุ ?'], ...RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), ['x', 'อื่นๆ (ระบุเอง)']], null, draw),
+            ...(b.y === 'x' ? [inp(b, 'ya', 'เช่น 50,000 ปี')] : [])),
+        area(b, 'a', 'ความสามารถ')];
+}
+
+let body, hint, pv, cnt, ov, fab;
+
+function renderMeta() {
+    if (!hint) return;
+    const d = S().data, lv = parseInt(d.level) || 0;
+    hint.textContent = lv ? `ระดับ ${lv} = วงแหวน ${Math.floor(lv / 10)} วง (ที่ใส่ไว้ ${d.rings.length} วง)` : '';
+    const t = compute();
+    pv.textContent = t || '(ว่าง ไม่ส่งอะไรให้ AI)';
+    cnt.textContent = `${t.length} ตัวอักษร`;
+}
+
+function rebuild() { const y = body.scrollTop; buildBody(); body.scrollTop = y; }
+
+function buildBody() {
+    const d = S().data;
+    body.replaceChildren(
+        h('div', { class: 'ps-g3' }, row('ชื่อ', inp(d, 'name', 'ชื่อตัวละคร')), row('เพศ', sel(d, 'gender', ['ชาย', 'หญิง', 'อื่นๆ'].map(x => [x, x]))), row('อายุ (ปี)', inp(d, 'age', '6', 'number'))),
+        row('ระดับพลังวิญญาณ', inp(d, 'level', '1-100', 'number')),
+        hint,
+        section('วิญญาณยุทธ์', d.spirits, () => ({ id: uid(), n: '', note: S().data.spirits.length ? 'วิญญาณยุทธ์คู่' : 'หลัก', x: '', k: '' }), spiritCard,
+            'ใส่ได้มากกว่า 1 โดยเลือกหมายเหตุ ช่องคีย์เวิร์ด: เว้นว่าง = ส่งทักษะของวิญญาณนี้ทุกข้อความ / ใส่คำ = ส่งเมื่อมีคำนั้นในข้อความล่าสุด', rebuild),
+        section('วงแหวนวิญญาณ', d.rings, () => ({ t: 1, n: '' }), (r, i) => [h('div', { class: 'ps-line' }, h('b', {}, `วงที่ ${i + 1}`), sel(r, 't', RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), Number)), inp(r, 'n', 'ที่มา/หมายเหตุ (ไม่บังคับ)')]),
+        section('ทักษะวิญญาณ', d.skills, () => ({ n: '', r: '', t: 1, sp: '', d: '', subs: [] }), skillCard),
+        section('กระดูกวิญญาณ', d.bones, () => ({ p: BONES[0], x: '', y: '', ya: '', n: '', a: '' }), boneCard),
+        section('ทักษะอื่นๆ', d.others, () => ({ n: '', d: '' }), o => [inp(o, 'n', 'ชื่อทักษะ/เขตแดน/เทคนิค'), area(o, 'd', 'ผลของทักษะ')]),
+        section('อาวุธและอุปกรณ์', d.gear, () => ({ n: '', d: '' }), g => [inp(g, 'n', 'ชื่ออาวุธ/อุปกรณ์'), area(g, 'd', 'ความสามารถ')]),
+        row('สถานะ/อื่นๆ', area(d, 'notes', 'เช่น บาดเจ็บ เงื่อนไขพิเศษ'))
+    );
+    renderMeta();
+}
+
+/* ---------- หน้าต่างอยู่กลางพื้นที่ที่มองเห็นเสมอ ---------- */
+function fit() {
+    const v = window.visualViewport;
+    if (!ov || !v) return;
+    Object.assign(ov.style, { left: v.offsetLeft + 'px', top: v.offsetTop + 'px', width: v.width + 'px', height: v.height + 'px', right: 'auto', bottom: 'auto' });
+}
+function openPanel(v) {
+    ov.classList.toggle('ps-open', v);
+    if (v) { fit(); buildBody(); body.scrollTop = 0; }
+}
+
+/* ---------- ปุ่มลอย (กดค้างเพื่อย้าย) ---------- */
+function clampPos(x, y) {
+    return { x: Math.min(Math.max(4, x), window.innerWidth - 60), y: Math.min(Math.max(4, y), window.innerHeight - 60) };
+}
+function place(p) { const c = clampPos(p.x, p.y); fab.style.left = c.x + 'px'; fab.style.top = c.y + 'px'; return c; }
+
+function init() {
+    const s = S();
+    hint = h('div', { class: 'ps-hint' });
+    pv = h('pre', { class: 'ps-pv' });
+    cnt = h('span');
+    body = h('div', { class: 'ps-body' });
+    const close = () => openPanel(false);
+
+    const foot = h('div', { class: 'ps-foot' },
+        h('details', {}, h('summary', {}, 'ข้อความที่ส่งให้ AI ตอนนี้ (', cnt, ')'), pv),
+        h('div', { class: 'ps-opts' },
+            h('label', {}, 'ความลึกในแชท ', h('input', { type: 'number', min: '0', max: '20', value: String(s.depth), oninput: e => { s.depth = e.target.value; save(); } })),
+            h('label', {}, 'สแกนคีย์เวิร์ดย้อนหลัง ', h('input', { type: 'number', min: '1', max: '30', value: String(s.scanDepth), oninput: e => { s.scanDepth = e.target.value; save(); } }), ' ข้อความ'),
+            h('label', { class: 'ps-chk' }, h('input', { type: 'checkbox', checked: !!s.scan, onchange: e => { s.scan = e.target.checked; save(); } }), ' ให้ World Info สแกนข้อมูลนี้'),
+            h('button', { type: 'button', class: 'ps-reset', onclick: () => { if (confirm('ล้างข้อมูลผู้เล่นทั้งหมด?')) { s.data = D0(); save(); buildBody(); } } }, 'ล้างข้อมูล')),
+        h('button', { type: 'button', class: 'ps-closebig', onclick: close }, 'ปิดหน้าต่าง'));
+
+    const panel = h('div', { class: 'ps-panel' },
+        h('div', { class: 'ps-head' }, h('b', {}, 'ข้อมูลผู้เล่น'),
+            h('label', { class: 'ps-chk' }, h('input', { type: 'checkbox', checked: s.enabled, onchange: e => { s.enabled = e.target.checked; save(); } }), ' ส่งให้ AI'),
+            h('button', { type: 'button', class: 'ps-close', 'aria-label': 'ปิด', onclick: close }, '✕')),
+        body, foot);
+    ov = h('div', { class: 'ps-ov', onclick: e => { if (e.target === ov) close(); } }, panel);
+
+    fab = h('button', { class: 'ps-fab', type: 'button', title: 'ข้อมูลผู้เล่น (กดค้างเพื่อย้าย)', 'aria-label': 'ข้อมูลผู้เล่น' });
+    document.body.append(ov, fab);
+    place(s.pos || { x: window.innerWidth - 70, y: Math.round(window.innerHeight * 0.6) });
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('ps-open')) close(); });
+    window.visualViewport?.addEventListener('resize', fit);
+    window.visualViewport?.addEventListener('scroll', fit);
+
+    let timer, dragging = false, suppress = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    fab.addEventListener('contextmenu', e => e.preventDefault());
+    fab.addEventListener('pointerdown', e => {
+        fab.setPointerCapture(e.pointerId);
+        sx = e.clientX; sy = e.clientY; dragging = false;
+        const r = fab.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top;
+        timer = setTimeout(() => { dragging = true; fab.classList.add('ps-drag'); navigator.vibrate?.(15); }, 350);
+    });
+    fab.addEventListener('pointermove', e => {
+        if (!dragging) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) clearTimeout(timer); return; }
+        place({ x: e.clientX - ox, y: e.clientY - oy });
+    });
+    const end = () => {
+        clearTimeout(timer);
+        if (dragging) { s.pos = clampPos(parseFloat(fab.style.left), parseFloat(fab.style.top)); ST.saveSettingsDebounced(); suppress = true; }
+        dragging = false; fab.classList.remove('ps-drag');
+    };
+    fab.addEventListener('pointerup', end);
+    fab.addEventListener('pointercancel', end);
+    fab.addEventListener('click', () => { if (suppress) { suppress = false; return; } openPanel(true); });
+    window.addEventListener('resize', () => { s.pos = place({ x: parseFloat(fab.style.left) || 0, y: parseFloat(fab.style.top) || 0 }); fit(); });
+
+    apply();
+    const ev = ST.event_types || {};
+    ['CHAT_CHANGED', 'MESSAGE_SENT', 'MESSAGE_RECEIVED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_SWIPED'].forEach(k => { if (ev[k]) ST.eventSource?.on?.(ev[k], () => apply()); });
+}
+
+if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);

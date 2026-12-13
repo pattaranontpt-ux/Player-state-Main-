@@ -70,7 +70,17 @@ function recentText(s, chat) {
 }
 function compute(chat) { const s = S(); return build(s.data, recentText(s, chat)); }
 
+function syncAvatar() {
+    try {
+        const f = ST.user_avatar;
+        if (!f) return;
+        const u = typeof ST.getThumbnailUrl === 'function' ? ST.getThumbnailUrl('persona', f) : `User Avatars/${encodeURIComponent(f)}`;
+        document.documentElement.style.setProperty('--ts-user-avatar', `url("${u}")`);
+    } catch (e) { console.error('[player-state] avatar', e); }
+}
+
 function apply(chat) {
+    syncAvatar();
     try {
         const s = S(), T = ST.extension_prompt_types || {}, R = ST.extension_prompt_roles || {};
         ST.setExtensionPrompt(MOD, s.enabled ? compute(chat) : '', T.IN_CHAT ?? 1, Math.max(0, parseInt(s.depth) || 0), !!s.scan, R.SYSTEM ?? 0);
@@ -263,7 +273,7 @@ function init() {
 
     apply();
     const ev = ST.event_types || {};
-    ['CHAT_CHANGED', 'MESSAGE_SENT', 'MESSAGE_RECEIVED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_SWIPED'].forEach(k => { if (ev[k]) ST.eventSource?.on?.(ev[k], () => apply()); });
+    ['CHAT_CHANGED', 'PERSONA_CHANGED', 'MESSAGE_SENT', 'MESSAGE_RECEIVED', 'MESSAGE_EDITED', 'MESSAGE_DELETED', 'MESSAGE_SWIPED'].forEach(k => { if (ev[k]) ST.eventSource?.on?.(ev[k], () => apply()); });
 }
 
 if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);

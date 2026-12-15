@@ -6,9 +6,12 @@ const RINGS = [['ขาว', '10+ ปี', '⚪'], ['เหลือง', '100+ 
 const EXT_BONE = 'ส่วนภายนอก';
 const BONES = ['หัว', 'ลำตัว', 'หลัง', 'แขนซ้าย', 'แขนขวา', 'ขาซ้าย', 'ขาขวา', EXT_BONE];
 const SP_NOTES = [['หลัก', 'หลัก'], ['วิญญาณยุทธ์คู่', 'วิญญาณยุทธ์คู่'], ['อื่นๆ', 'อื่นๆ (ระบุ)']];
+const MAX_RING = 10; // วงที่ 10 = วงแหวนเทพ (ตบะ ??? ผู้เล่นกำหนดสี/ที่มาเอง)
+const DUAL = 'วิญญาณยุทธ์คู่';
+const hasDual = d => d.spirits.some(x => x.note === DUAL);
 const subCount = t => (t >= 6 ? 3 : t >= 4 ? 1 : 0); // แดง/ส้มทอง = +1, ทอง(ล้านปี) = +3
 const uid = () => Math.random().toString(36).slice(2, 8);
-const D0 = () => ({ name: '', gender: 'ชาย', age: '', level: '', spirits: [], rings: [], skills: [], bones: [], others: [], gear: [], notes: '' });
+const D0 = () => ({ name: '', gender: 'ชาย', age: '', level: '', spirits: [], rings: [], rings2: [], skills: [], bones: [], others: [], gear: [], notes: '' });
 const DEF = { enabled: true, depth: 1, scan: false, scanDepth: 4, pos: null };
 
 function S() {
@@ -25,6 +28,9 @@ function S() {
     if (typeof d.spirit === 'string' && d.spirit.trim()) d.spirits.push({ id: uid(), n: d.spirit.trim(), note: 'หลัก', x: '', k: '' });
     delete d.spirit;
     d.spirits.forEach(x => { if (!x.id) x.id = uid(); });
+    if (!Array.isArray(d.rings2)) d.rings2 = [];
+    if (d.rings.length > MAX_RING) d.rings.length = MAX_RING;
+    if (d.rings2.length > MAX_RING) d.rings2.length = MAX_RING;
     return s;
 }
 
@@ -51,7 +57,12 @@ function build(d, text = '') {
     if (head) L.push(head);
     const sps = d.spirits.filter(x => x.n);
     if (sps.length) L.push('วิญญาณยุทธ์: ' + sps.map(x => `${x.n}${x.note === 'อื่นๆ' ? (x.x ? ` (${x.x})` : '') : x.note ? ` (${x.note})` : ''}`).join(', '));
-    if (d.rings.length) L.push(`วงแหวน ${d.rings.length} วง: ` + d.rings.map((r, i) => `${i + 1}.${RINGS[r.t]?.[0] || '?'}${r.n ? `(${r.n})` : ''}`).join(', '));
+    const ringStr = a => a.map((r, i) => i === MAX_RING - 1
+        ? `${i + 1}.วงแหวนเทพ(ตบะ ???${r.c ? `, สี${r.c}` : ''}${r.n ? `, ที่มา: ${r.n}` : ''})`
+        : `${i + 1}.${RINGS[r.t]?.[0] || '?'}${r.n ? `(${r.n})` : ''}`).join(', ');
+    const dual = hasDual(d), mainSp = d.spirits.find(x => x.n && x.note === 'หลัก'), dualSp = d.spirits.find(x => x.n && x.note === DUAL);
+    if (d.rings.length) L.push(`วงแหวน${dual ? `ของวิญญาณยุทธ์หลัก${mainSp ? ` (${mainSp.n})` : ''}` : ''} ${d.rings.length} วง: ` + ringStr(d.rings));
+    if (dual && d.rings2.length) L.push(`วงแหวนของวิญญาณยุทธ์คู่${dualSp ? ` (${dualSp.n})` : ''} ${d.rings2.length} วง: ` + ringStr(d.rings2));
     const list = (t, a, f) => { const x = a.map(f).filter(Boolean); if (x.length) L.push(t + ':\n' + x.join('\n')); };
     list('ทักษะวิญญาณ (เรียกว่า "ทักษะที่ N ตามด้วยชื่อ" ทักษะของวงเดียวกันใช้เลข N เดียวกัน)', d.skills, s => skillLines(s, d, text));
     list('กระดูกวิญญาณ', d.bones, b => (b.n || b.a) && `- ${b.p === EXT_BONE ? `ภายนอก${b.x ? `(${b.x})` : ''}` : b.p}: ${b.n || ''}${boneAge(b) ? ` [${boneAge(b)}]` : ''}${b.a ? ` — ${b.a}` : ''}`);
@@ -111,20 +122,42 @@ const sel = (o, k, opts, cast, after) => h('select', { value: String(o[k] ?? '')
     opts.map(([v, t]) => h('option', { value: String(v) }, t)));
 const row = (label, ...c) => h('label', { class: 'ps-f' }, h('span', {}, label), ...c);
 
-function section(title, arr, mk, render, hintText, onStructure) {
-    const list = h('div');
-    const draw = () => list.replaceChildren(...arr.map((it, i) => h('div', { class: 'ps-card' },
-        h('button', { class: 'ps-x', type: 'button', onclick: () => { arr.splice(i, 1); save(); draw(); if (onStructure) onStructure(); } }, 'ลบ'),
-        render(it, i, draw))));
+function section(title, arr, mk, render, hintText, onStructure, max) {
+    const list = h('div'), head = h('div', { class: 'ps-sh' }, title);
+    const addBtn = h('button', { class: 'ps-add', type: 'button', onclick: () => { if (max && arr.length >= max) return; arr.push(mk()); save(); draw(); if (onStructure) onStructure(); } }, '+ เพิ่ม');
+    const draw = () => {
+        list.replaceChildren(...arr.map((it, i) => h('div', { class: 'ps-card' },
+            h('button', { class: 'ps-x', type: 'button', onclick: () => { arr.splice(i, 1); save(); draw(); if (onStructure) onStructure(); } }, 'ลบ'),
+            render(it, i, draw))));
+        if (max) { head.textContent = `${title} (${arr.length}/${max})`; addBtn.style.display = arr.length >= max ? 'none' : ''; }
+    };
     draw();
-    return h('div', { class: 'ps-sec' }, h('div', { class: 'ps-sh' }, title), hintText ? h('div', { class: 'ps-hint' }, hintText) : null, list,
-        h('button', { class: 'ps-add', type: 'button', onclick: () => { arr.push(mk()); save(); draw(); if (onStructure) onStructure(); } }, '+ เพิ่ม'));
+    return h('div', { class: 'ps-sec' }, head, hintText ? h('div', { class: 'ps-hint' }, hintText) : null, list, addBtn);
+}
+
+function ringCard(r, i) {
+    if (i === MAX_RING - 1) { // ช่องที่ 10: วงแหวนเทพเท่านั้น
+        r.god = true; if (r.c === undefined) r.c = ''; if (r.n === undefined) r.n = '';
+        return [h('div', { class: 'ps-line' }, h('b', {}, `วงที่ ${i + 1} • วงแหวนเทพ`), h('span', { class: 'ps-hint' }, 'ตบะ: ???')),
+            inp(r, 'c', 'สีของวงแหวน (กำหนดเอง)'), inp(r, 'n', 'ที่มา (กำหนดเอง)')];
+    }
+    if (r.god) { delete r.god; delete r.c; } // วงเทพที่เลื่อนขึ้นมาจากการลบวงก่อนหน้า
+    if (r.t === undefined) r.t = 1;
+    return [h('div', { class: 'ps-line' }, h('b', {}, `วงที่ ${i + 1}`), sel(r, 't', RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), Number)), inp(r, 'n', 'ที่มา/หมายเหตุ (ไม่บังคับ)')];
+}
+function ringSections(d) {
+    const mk = arr => () => (arr.length >= MAX_RING - 1 ? { god: true, c: '', n: '' } : { t: 1, n: '' });
+    const one = (title, arr, hint) => section(title, arr, mk(arr), ringCard, hint, null, MAX_RING);
+    const base = 'ใส่ได้สูงสุด 10 วง วงที่ 10 เป็นวงแหวนเทพเท่านั้น (ตบะ ???) ผู้เล่นกำหนดสีและที่มาเอง';
+    return hasDual(d)
+        ? [one('วงแหวนวิญญาณ: วิญญาณยุทธ์หลัก', d.rings, base), one('วงแหวนวิญญาณ: วิญญาณยุทธ์คู่', d.rings2, 'ช่องแยกของวิญญาณยุทธ์คู่ ' + base)]
+        : [one('วงแหวนวิญญาณ', d.rings, base)];
 }
 
 function spiritCard(sp, i, draw) {
     const n = inp(sp, 'n', 'ชื่อวิญญาณยุทธ์');
     n.addEventListener('change', rebuild);
-    const nodes = [h('div', { class: 'ps-line' }, n, sel(sp, 'note', SP_NOTES, null, draw))];
+    const nodes = [h('div', { class: 'ps-line' }, n, sel(sp, 'note', SP_NOTES, null, rebuild))];
     if (sp.note === 'อื่นๆ') {
         const x = inp(sp, 'x', 'หมายเหตุ เช่น วิญญาณยุทธ์ร่างที่ 2');
         if (!sp.x) x.classList.add('ps-need');
@@ -174,7 +207,7 @@ let body, hint, pv, cnt, ov, fab;
 function renderMeta() {
     if (!hint) return;
     const d = S().data, lv = parseInt(d.level) || 0;
-    hint.textContent = lv ? `ระดับ ${lv} = วงแหวน ${Math.floor(lv / 10)} วง (ที่ใส่ไว้ ${d.rings.length} วง)` : '';
+    hint.textContent = lv ? `ระดับ ${lv} = วงแหวน ${Math.floor(lv / 10)} วง (ที่ใส่ไว้ ${hasDual(d) ? `หลัก ${d.rings.length} / คู่ ${d.rings2.length}` : `${d.rings.length}`} วง)` : '';
     const t = compute();
     pv.textContent = t || '(ว่าง ไม่ส่งอะไรให้ AI)';
     cnt.textContent = `${t.length} ตัวอักษร`;
@@ -190,7 +223,7 @@ function buildBody() {
         hint,
         section('วิญญาณยุทธ์', d.spirits, () => ({ id: uid(), n: '', note: S().data.spirits.length ? 'วิญญาณยุทธ์คู่' : 'หลัก', x: '', k: '' }), spiritCard,
             'ใส่ได้มากกว่า 1 โดยเลือกหมายเหตุ ช่องคีย์เวิร์ด: เว้นว่าง = ส่งทักษะของวิญญาณนี้ทุกข้อความ / ใส่คำ = ส่งเมื่อมีคำนั้นในข้อความล่าสุด', rebuild),
-        section('วงแหวนวิญญาณ', d.rings, () => ({ t: 1, n: '' }), (r, i) => [h('div', { class: 'ps-line' }, h('b', {}, `วงที่ ${i + 1}`), sel(r, 't', RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), Number)), inp(r, 'n', 'ที่มา/หมายเหตุ (ไม่บังคับ)')]),
+        ...ringSections(d),
         section('ทักษะวิญญาณ', d.skills, () => ({ n: '', r: '', t: 1, sp: '', d: '', subs: [] }), skillCard),
         section('กระดูกวิญญาณ', d.bones, () => ({ p: BONES[0], x: '', y: '', ya: '', n: '', a: '' }), boneCard),
         section('ทักษะอื่นๆ', d.others, () => ({ n: '', d: '' }), o => [inp(o, 'n', 'ชื่อทักษะ/เขตแดน/เทคนิค'), area(o, 'd', 'ผลของทักษะ')]),

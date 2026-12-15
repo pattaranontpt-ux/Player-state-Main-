@@ -41,6 +41,7 @@ const spActive = (sp, text) => { const ks = keysOf(sp.k); return !ks.length || k
 function skillLines(s, d, text) {
     const sp = s.sp ? d.spirits.find(x => x.id === s.sp) : null;
     if (sp && !spActive(sp, text)) return '';
+    if (!spActive(s, text)) return '';
     const tag = sp && d.spirits.length > 1 && sp.n ? ` (${sp.n})` : '';
     const R = RINGS[s.t], pre = s.r ? `ทักษะที่ ${s.r} ` : 'ทักษะ ', out = [];
     if (s.n) out.push(`- ${pre}${s.n}${tag}${R ? ` [${R[0]} ${R[1]}]` : ''}${s.d ? `: ${s.d}` : ''}`);
@@ -65,14 +66,14 @@ function build(d, text = '') {
     if (dual && d.rings2.length) L.push(`วงแหวนของวิญญาณยุทธ์คู่${dualSp ? ` (${dualSp.n})` : ''} ${d.rings2.length} วง: ` + ringStr(d.rings2));
     const list = (t, a, f) => { const x = a.map(f).filter(Boolean); if (x.length) L.push(t + ':\n' + x.join('\n')); };
     list('ทักษะวิญญาณ (เรียกว่า "ทักษะที่ N ตามด้วยชื่อ" ทักษะของวงเดียวกันใช้เลข N เดียวกัน)', d.skills, s => skillLines(s, d, text));
-    list('กระดูกวิญญาณ', d.bones, b => (b.n || b.a) && `- ${b.p === EXT_BONE ? `ภายนอก${b.x ? `(${b.x})` : ''}` : b.p}: ${b.n || ''}${boneAge(b) ? ` [${boneAge(b)}]` : ''}${b.a ? ` — ${b.a}` : ''}`);
-    list('ทักษะอื่น', d.others, o => o.n && `- ${o.n}${o.d ? `: ${o.d}` : ''}`);
-    list('อาวุธ/อุปกรณ์', d.gear, g => g.n && `- ${g.n}${g.d ? `: ${g.d}` : ''}`);
+    list('กระดูกวิญญาณ', d.bones, b => (b.n || b.a) && spActive(b, text) && `- ${b.p === EXT_BONE ? `ภายนอก${b.x ? `(${b.x})` : ''}` : b.p}: ${b.n || ''}${boneAge(b) ? ` [${boneAge(b)}]` : ''}${b.a ? ` — ${b.a}` : ''}`);
+    list('ทักษะอื่น', d.others, o => o.n && spActive(o, text) && `- ${o.n}${o.d ? `: ${o.d}` : ''}`);
+    list('อาวุธ/อุปกรณ์', d.gear, g => g.n && spActive(g, text) && `- ${g.n}${g.d ? `: ${g.d}` : ''}`);
     if (d.notes.trim()) L.push('อื่นๆ: ' + d.notes.trim());
     if (!L.length) return '';
-    const gated = d.spirits.some(x => keysOf(x.k).length);
+    const gated = [d.spirits, d.skills, d.bones, d.others, d.gear].some(a => a.some(x => keysOf(x.k).length));
     return '[Player character state. This is authoritative and overrides any older <TS_LV> pc tag. The player character can use only the abilities listed here.'
-        + (gated ? ' A spirit\'s skills are listed only while that spirit is mentioned in the recent messages.' : '') + ']\n' + L.join('\n');
+        + (gated ? ' Entries that have trigger keywords (spirit skills, bones, other skills, gear) are listed only while one of their keywords appears in the recent messages.' : '') + ']\n' + L.join('\n');
 }
 
 function recentText(s, chat) {
@@ -182,7 +183,7 @@ function skillCard(s, i, draw) {
         h('div', { class: 'ps-line' },
             sel(s, 'r', [['', 'วงที่ ?'], ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => [x, `วงที่ ${x}`])], null, draw),
             sel(s, 't', RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), Number, draw)),
-        inp(s, 'n', 'ชื่อทักษะ (ชื่อเต็ม)'), area(s, 'd', 'ผลของทักษะ'));
+        inp(s, 'n', 'ชื่อทักษะ (ชื่อเต็ม)'), area(s, 'd', 'ผลของทักษะ'), inp(s, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)'));
     if (need) {
         nodes.push(h('div', { class: 'ps-subs' },
             h('div', { class: 'ps-hint' }, `ทักษะย่อยของวงนี้ (เรียกว่า "ทักษะที่ ${s.r || 'N'} ตามด้วยชื่อ")`),
@@ -199,7 +200,7 @@ function boneCard(b, i, draw) {
         ...(b.p === EXT_BONE ? [inp(b, 'x', 'ระบุส่วนภายนอก เช่น หาง ปีก เขา')] : []),
         h('div', { class: 'ps-line' }, sel(b, 'y', [['', 'อายุ ?'], ...RINGS.map((x, k) => [k, `${x[2]} ${x[0]} ${x[1]}`]), ['x', 'อื่นๆ (ระบุเอง)']], null, draw),
             ...(b.y === 'x' ? [inp(b, 'ya', 'เช่น 50,000 ปี')] : [])),
-        area(b, 'a', 'ความสามารถ')];
+        area(b, 'a', 'ความสามารถ'), inp(b, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')];
 }
 
 let body, hint, pv, cnt, ov, fab;
@@ -224,10 +225,10 @@ function buildBody() {
         section('วิญญาณยุทธ์', d.spirits, () => ({ id: uid(), n: '', note: S().data.spirits.length ? 'วิญญาณยุทธ์คู่' : 'หลัก', x: '', k: '' }), spiritCard,
             'ใส่ได้มากกว่า 1 โดยเลือกหมายเหตุ ช่องคีย์เวิร์ด: เว้นว่าง = ส่งทักษะของวิญญาณนี้ทุกข้อความ / ใส่คำ = ส่งเมื่อมีคำนั้นในข้อความล่าสุด', rebuild),
         ...ringSections(d),
-        section('ทักษะวิญญาณ', d.skills, () => ({ n: '', r: '', t: 1, sp: '', d: '', subs: [] }), skillCard),
-        section('กระดูกวิญญาณ', d.bones, () => ({ p: BONES[0], x: '', y: '', ya: '', n: '', a: '' }), boneCard),
-        section('ทักษะอื่นๆ', d.others, () => ({ n: '', d: '' }), o => [inp(o, 'n', 'ชื่อทักษะ/เขตแดน/เทคนิค'), area(o, 'd', 'ผลของทักษะ')]),
-        section('อาวุธและอุปกรณ์', d.gear, () => ({ n: '', d: '' }), g => [inp(g, 'n', 'ชื่ออาวุธ/อุปกรณ์'), area(g, 'd', 'ความสามารถ')]),
+        section('ทักษะวิญญาณ', d.skills, () => ({ n: '', r: '', t: 1, sp: '', d: '', k: '', subs: [] }), skillCard),
+        section('กระดูกวิญญาณ', d.bones, () => ({ p: BONES[0], x: '', y: '', ya: '', n: '', a: '', k: '' }), boneCard),
+        section('ทักษะอื่นๆ', d.others, () => ({ n: '', d: '', k: '' }), o => [inp(o, 'n', 'ชื่อทักษะ/เขตแดน/เทคนิค'), area(o, 'd', 'ผลของทักษะ'), inp(o, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')]),
+        section('อาวุธและอุปกรณ์', d.gear, () => ({ n: '', d: '', k: '' }), g => [inp(g, 'n', 'ชื่ออาวุธ/อุปกรณ์'), area(g, 'd', 'ความสามารถ'), inp(g, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')]),
         row('สถานะ/อื่นๆ', area(d, 'notes', 'เช่น บาดเจ็บ เงื่อนไขพิเศษ'))
     );
     renderMeta();

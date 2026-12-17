@@ -1,4 +1,4 @@
-/* ===== Player State · ธีมตำนานจอมยุทธ์ภูตถังซาน ===== */
+/* ===== Player State · ธีมตำนานจอมยุทธ์ภูตถังซาน (แถบด้านบนแบบแท็บ) ===== */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@600;700&display=swap');
 
 .ps-ov, .ps-fab {
@@ -14,103 +14,106 @@
     --ps-serif: 'Noto Serif Thai', 'Sarabun', Georgia, serif;
 }
 
-/* ---------- ปุ่มลอย (วงแหวนวิญญาณหมุนรอบรูปผู้เล่น) ---------- */
+/* ---------- ปุ่มลอย: วงแหวนวิญญาณสีขาว ---------- */
 .ps-fab {
     position: fixed; z-index: 3500;
-    width: 52px; height: 52px; padding: 0; margin: 0;
-    border-radius: 50%; cursor: pointer;
-    border: 2px solid var(--ps-gold);
-    background-color: var(--ps-bg2);
-    background-image: var(--ts-user-avatar, none), radial-gradient(circle at 35% 30%, var(--ps-blue), var(--ps-bg2));
-    background-size: cover; background-position: center 15%; background-repeat: no-repeat;
-    box-shadow: 0 0 0 3px rgba(13, 22, 39, .92), 0 0 16px rgba(91, 151, 240, .65), 0 6px 18px rgba(0, 0, 0, .5);
+    width: 48px; height: 48px; padding: 0; margin: 0; cursor: pointer;
+    border: 0; border-radius: 50%;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.32'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='24' cy='24' r='23' fill='url(%23g)'/%3E%3Cg transform='rotate(-24 24 24)' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cellipse cx='24' cy='24' rx='19' ry='7.5' stroke-width='3.2'/%3E%3Cellipse cx='24' cy='24' rx='19' ry='7.5' stroke-width='6.5' stroke-opacity='.22'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%23fff'/%3E%3C/svg%3E");
+    background-size: 100% 100%; background-repeat: no-repeat; background-position: center;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, .85)) drop-shadow(0 2px 6px rgba(0, 0, 0, .55));
     touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-    animation: ps-glow 3.2s ease-in-out infinite;
+    animation: ps-pulse 3s ease-in-out infinite;
     transition: transform .18s ease, opacity .18s ease;
 }
-.ps-fab::before { /* วงแหวนหมุน */
-    content: ''; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
-    background: conic-gradient(from 0deg, var(--ps-gold), transparent 28%, var(--ps-blue) 50%, transparent 78%, var(--ps-gold));
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-    animation: ps-spin 9s linear infinite; opacity: .9;
-}
-.ps-fab::after { /* อัญมณีเล็กมุมขวาล่าง */
-    content: '✦'; position: absolute; right: -5px; bottom: -5px;
-    width: 20px; height: 20px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; line-height: 1; color: var(--ps-gold2);
-    background: var(--ps-ink); border: 1px solid var(--ps-gold);
-    box-shadow: 0 0 8px rgba(212, 176, 106, .6);
-}
-.ps-fab:active { transform: scale(.94); }
-.ps-fab.ps-drag { transform: scale(1.15); opacity: .92; box-shadow: 0 0 0 3px rgba(13, 22, 39, .92), 0 0 26px rgba(212, 176, 106, .85), 0 10px 26px rgba(0, 0, 0, .6); }
-@keyframes ps-spin { to { transform: rotate(360deg); } }
-@keyframes ps-glow {
-    0%, 100% { box-shadow: 0 0 0 3px rgba(13, 22, 39, .92), 0 0 12px rgba(91, 151, 240, .5), 0 6px 18px rgba(0, 0, 0, .5); }
-    50% { box-shadow: 0 0 0 3px rgba(13, 22, 39, .92), 0 0 22px rgba(91, 151, 240, .9), 0 6px 18px rgba(0, 0, 0, .5); }
+.ps-fab:active { transform: scale(.92); }
+.ps-fab.ps-drag { transform: scale(1.18); opacity: .92; filter: drop-shadow(0 0 12px #fff) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+@keyframes ps-pulse {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .6)) drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
+    50% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .95)) drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
 }
 
-/* ---------- ฉากหลังและกรอบหน้าต่าง ---------- */
+/* ---------- ฉากหลัง: แถบเลื่อนลงมาจากด้านบนของจอ ---------- */
 .ps-ov {
     position: fixed; inset: 0; z-index: 9999; display: none;
-    align-items: center; justify-content: center; box-sizing: border-box; padding: 10px;
-    background: radial-gradient(120% 90% at 50% 0%, rgba(30, 55, 105, .45), rgba(3, 7, 16, .82));
-    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    align-items: flex-start; justify-content: center; box-sizing: border-box; padding: 6px 6px 0;
+    background: linear-gradient(180deg, rgba(3, 7, 16, .6), rgba(3, 7, 16, .2));
 }
-.ps-ov.ps-open { display: flex; animation: ps-fade .2s ease; }
+.ps-ov.ps-open { display: flex; animation: ps-fade .18s ease; }
 .ps-ov *, .ps-ov *::before, .ps-ov *::after { box-sizing: border-box; }
 
 .ps-panel {
     position: relative; display: flex; flex-direction: column;
-    width: min(580px, 100%); max-height: 100%; overflow: hidden;
+    width: min(640px, 100%); max-height: min(100%, max(250px, 60%)); overflow: hidden;
     color: var(--ps-text); font-size: 14px; line-height: 1.45;
-    border-radius: 16px; border: 1px solid rgba(212, 176, 106, .6);
+    border-radius: 0 0 16px 16px; border: 1px solid rgba(212, 176, 106, .6); border-top-width: 2px;
     background:
-        radial-gradient(120% 55% at 50% -8%, rgba(91, 151, 240, .22), transparent 62%),
-        linear-gradient(180deg, #111d38 0%, var(--ps-bg) 55%, #0a1120 100%);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .7), 0 0 44px rgba(91, 151, 240, .16), inset 0 0 0 1px rgba(0, 0, 0, .5);
-    animation: ps-rise .26s cubic-bezier(.2, .8, .2, 1);
+        radial-gradient(120% 70% at 50% -10%, rgba(91, 151, 240, .22), transparent 62%),
+        linear-gradient(180deg, #111d38 0%, var(--ps-bg) 60%, #0a1120 100%);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, .65), 0 0 36px rgba(91, 151, 240, .16);
+    animation: ps-drop .24s cubic-bezier(.2, .8, .2, 1);
 }
 .ps-panel::before { /* กรอบทองชั้นใน */
-    content: ''; position: absolute; inset: 5px; border-radius: 11px; pointer-events: none;
-    border: 1px solid rgba(212, 176, 106, .16);
+    content: ''; position: absolute; inset: 4px; border-radius: 0 0 11px 11px; pointer-events: none;
+    border: 1px solid rgba(212, 176, 106, .14);
 }
 @keyframes ps-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ps-rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ps-drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
 
-/* ---------- หัวหน้าต่าง ---------- */
+/* ---------- หัวแถบ ---------- */
 .ps-head {
-    position: relative; display: flex; align-items: center; gap: 10px; flex: none;
-    padding: 13px 14px 11px;
-    background: linear-gradient(180deg, rgba(212, 176, 106, .16), rgba(212, 176, 106, 0));
-}
-.ps-head::after {
-    content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--ps-gold), transparent);
+    position: relative; display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 10px 6px 14px;
 }
 .ps-head b {
-    flex: 1; min-width: 0; font-family: var(--ps-serif); font-size: 17px; font-weight: 700; letter-spacing: .02em;
-    color: var(--ps-gold2); text-shadow: 0 0 12px rgba(212, 176, 106, .45);
+    flex: 1; min-width: 0; font-family: var(--ps-serif); font-size: 15px; font-weight: 700; letter-spacing: .02em;
+    color: var(--ps-gold2); text-shadow: 0 0 12px rgba(212, 176, 106, .45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.ps-head b::before { content: '◈'; margin-right: 8px; color: var(--ps-blue); text-shadow: 0 0 9px var(--ps-blue); }
+.ps-head b::before { content: '◈'; margin-right: 7px; color: var(--ps-blue); text-shadow: 0 0 9px var(--ps-blue); }
 .ps-head .ps-chk {
-    padding: 4px 10px; border-radius: 999px; font-size: 12.5px;
+    padding: 3px 10px; border-radius: 999px; font-size: 12.5px; white-space: nowrap;
     border: 1px solid rgba(91, 151, 240, .4); background: rgba(91, 151, 240, .1);
 }
 .ps-close {
-    flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
+    flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1;
     color: var(--ps-gold2); background: rgba(7, 13, 26, .6); border: 1px solid rgba(212, 176, 106, .55);
-    transition: background .15s, box-shadow .15s;
 }
 .ps-close:hover { background: rgba(212, 176, 106, .18); box-shadow: 0 0 10px rgba(212, 176, 106, .4); }
 
-/* ---------- เนื้อหา ---------- */
+/* ---------- แถบแท็บ (เลื่อนซ้ายขวา กดเปลี่ยนหน้า) ---------- */
+.ps-tabs {
+    position: relative; flex: none; display: flex; gap: 6px; padding: 2px 12px 8px; overflow-x: auto; overflow-y: hidden;
+    overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scrollbar-width: none;
+}
+.ps-tabs::-webkit-scrollbar { display: none; }
+.ps-tabs::after { /* เส้นทองคั่นใต้แท็บ */
+    content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--ps-gold), transparent);
+}
+.ps-tab {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; margin: 0; cursor: pointer;
+    scroll-snap-align: center; white-space: nowrap; font-family: inherit; font-size: 13px; line-height: 1.2;
+    color: var(--ps-mute); border-radius: 999px; border: 1px solid rgba(212, 176, 106, .32); background: rgba(212, 176, 106, .05);
+    transition: background .15s, color .15s, box-shadow .15s;
+}
+.ps-tab:hover { color: var(--ps-gold2); background: rgba(212, 176, 106, .12); }
+.ps-tab.ps-on {
+    color: #1b1305; font-weight: 700; border-color: #f6e3b4;
+    background: linear-gradient(180deg, #f6e1ab, #c79c4f); box-shadow: 0 0 12px rgba(212, 176, 106, .45);
+}
+.ps-tn {
+    min-width: 17px; padding: 0 5px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 17px; text-align: center;
+    color: var(--ps-text); background: rgba(91, 151, 240, .3);
+}
+.ps-tn:empty { display: none; }
+.ps-tab.ps-on .ps-tn { color: #1b1305; background: rgba(0, 0, 0, .18); }
+
+/* ---------- เนื้อหาของหน้า ---------- */
 .ps-body {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    display: flex; flex-direction: column; gap: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 12px; padding: 10px 12px 14px;
     scrollbar-width: thin; scrollbar-color: rgba(212, 176, 106, .55) transparent;
 }
 .ps-body::-webkit-scrollbar { width: 6px; }
@@ -122,14 +125,10 @@
 .ps-hint { font-size: 12px; line-height: 1.55; color: var(--ps-mute); }
 
 /* ---------- หมวด ---------- */
-.ps-sec {
-    display: flex; flex-direction: column; gap: 8px; padding: 11px 11px 12px; border-radius: 13px;
-    border: 1px solid rgba(212, 176, 106, .24);
-    background: linear-gradient(180deg, rgba(14, 25, 48, .75), rgba(8, 15, 30, .55));
-}
+.ps-sec { display: flex; flex-direction: column; gap: 8px; }
 .ps-sh {
     display: flex; align-items: center; gap: 9px;
-    font-family: var(--ps-serif); font-size: 15px; font-weight: 700; color: var(--ps-gold2);
+    font-family: var(--ps-serif); font-size: 14.5px; font-weight: 700; color: var(--ps-gold2);
     text-shadow: 0 0 10px rgba(212, 176, 106, .3);
 }
 .ps-sh::before { content: '◆'; font-size: 9px; color: var(--ps-gold); }
@@ -160,21 +159,14 @@
 .ps-line > b { flex: none; font-family: var(--ps-serif); font-size: 13.5px; color: var(--ps-gold2); white-space: nowrap; }
 .ps-line > .ps-hint { margin-left: auto; padding: 1px 9px; border-radius: 999px; color: var(--ps-gold2); border: 1px solid rgba(212, 176, 106, .5); background: rgba(212, 176, 106, .1); }
 
-.ps-subs {
-    display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding-left: 10px;
-    border-left: 2px dotted rgba(212, 176, 106, .45);
-}
-.ps-sub {
-    display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 9px;
-    background: rgba(5, 10, 20, .45); border: 1px solid rgba(91, 151, 240, .22);
-}
+.ps-subs { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding-left: 10px; border-left: 2px dotted rgba(212, 176, 106, .45); }
+.ps-sub { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 9px; background: rgba(5, 10, 20, .45); border: 1px solid rgba(91, 151, 240, .22); }
 
 /* ---------- ช่องกรอก ---------- */
 .ps-panel input:not([type="checkbox"]), .ps-panel select, .ps-panel textarea {
     width: 100%; min-width: 0; margin: 0; padding: 9px 11px; font: inherit; font-size: 16px; color: var(--ps-text);
     border-radius: 9px; border: 1px solid rgba(143, 163, 199, .3); background: rgba(6, 11, 22, .72);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); outline: none;
-    transition: border-color .15s, box-shadow .15s;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); outline: none; transition: border-color .15s, box-shadow .15s;
 }
 .ps-panel textarea { min-height: 66px; resize: vertical; line-height: 1.5; }
 .ps-panel input::placeholder, .ps-panel textarea::placeholder { color: #6d7f9f; }
@@ -190,7 +182,6 @@
 .ps-panel .ps-line > input:not([type="checkbox"]), .ps-panel .ps-line > select { width: auto; flex: 1 1 130px; }
 .ps-panel input[type="checkbox"] { accent-color: var(--ps-gold); width: 16px; height: 16px; margin: 0; }
 .ps-panel input.ps-need { border-color: var(--ps-red); box-shadow: 0 0 0 3px rgba(224, 100, 106, .22); }
-
 .ps-chk { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: var(--ps-text); }
 
 /* ---------- ปุ่มเพิ่ม ---------- */
@@ -202,21 +193,11 @@
 .ps-add:hover { background: rgba(212, 176, 106, .16); box-shadow: 0 0 12px rgba(212, 176, 106, .25); }
 .ps-add:active { transform: translateY(1px); }
 
-/* ---------- ส่วนท้าย ---------- */
-.ps-foot {
-    position: relative; flex: none; display: flex; flex-direction: column; gap: 10px; padding: 11px 14px 13px;
-    background: linear-gradient(180deg, rgba(5, 9, 18, .35), rgba(5, 9, 18, .85));
-}
-.ps-foot::before {
-    content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--ps-gold), transparent);
-}
-.ps-foot details summary { cursor: pointer; font-size: 13px; color: #9dbdf5; list-style-position: inside; }
+/* ---------- หน้า "ตั้งค่า" ---------- */
 .ps-pv {
-    margin: 8px 0 0; padding: 10px; max-height: 30vh; overflow: auto; border-radius: 9px;
+    margin: 0; padding: 10px; max-height: 34vh; overflow: auto; border-radius: 9px;
     font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #bcd0f5;
-    white-space: pre-wrap; word-break: break-word;
-    background: #050a14; border: 1px solid rgba(91, 151, 240, .28);
+    white-space: pre-wrap; word-break: break-word; background: #050a14; border: 1px solid rgba(91, 151, 240, .28);
 }
 .ps-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; color: var(--ps-mute); }
 .ps-opts > label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
@@ -226,23 +207,14 @@
     border-radius: 999px; border: 1px solid rgba(224, 100, 106, .5); background: rgba(224, 100, 106, .1);
 }
 .ps-reset:hover { background: rgba(224, 100, 106, .25); }
-.ps-closebig {
-    width: 100%; padding: 11px; cursor: pointer; font-family: var(--ps-serif); font-size: 15px; font-weight: 700; letter-spacing: .04em;
-    color: #1b1305; border-radius: 11px; border: 1px solid #f6e3b4;
-    background: linear-gradient(180deg, #f6e1ab, #c79c4f);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 14px rgba(212, 176, 106, .28);
-}
-.ps-closebig:active { transform: translateY(1px); }
 
 /* ---------- มือถือ ---------- */
 @media (max-width: 480px) {
-    .ps-ov { padding: 6px; }
-    .ps-panel { border-radius: 14px; }
-    .ps-body { padding: 10px; gap: 10px; }
+    .ps-ov { padding: 4px 4px 0; }
+    .ps-body { padding: 8px 10px 12px; gap: 10px; }
     .ps-g3 { grid-template-columns: 1fr 1fr; }
     .ps-g3 > :first-child { grid-column: 1 / -1; }
-    .ps-sec { padding: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ps-fab, .ps-fab::before, .ps-panel, .ps-ov.ps-open { animation: none; }
+    .ps-fab, .ps-panel, .ps-ov.ps-open { animation: none; }
 }

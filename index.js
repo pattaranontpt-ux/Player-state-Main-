@@ -203,7 +203,22 @@ function boneCard(b, i, draw) {
         area(b, 'a', 'ความสามารถ'), inp(b, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')];
 }
 
-let body, hint, pv, cnt, ov, fab;
+let body, hint, pv, cnt, ov, fab, tabs;
+const tabEls = {};
+let cur = 'info';
+const TABS = [['info', 'ข้อมูล'], ['spirit', 'วิญญาณยุทธ์'], ['ring', 'วงแหวน'], ['skill', 'ทักษะวิญญาณ'], ['bone', 'กระดูกวิญญาณ'],
+    ['other', 'ทักษะอื่นๆ'], ['gear', 'อาวุธ/อุปกรณ์'], ['note', 'สถานะ/อื่นๆ'], ['set', 'ตั้งค่า']];
+const tabCount = (k, d) => ({ spirit: d.spirits.length, ring: d.rings.length + (hasDual(d) ? d.rings2.length : 0), skill: d.skills.length, bone: d.bones.length, other: d.others.length, gear: d.gear.length })[k] || 0;
+function updateTabs() {
+    const d = S().data;
+    TABS.forEach(([k]) => { const b = tabEls[k]; if (!b) return; const n = tabCount(k, d); b.lastChild.textContent = n ? String(n) : ''; });
+}
+function markTabs(center) {
+    TABS.forEach(([k]) => tabEls[k]?.classList.toggle('ps-on', k === cur));
+    const el = tabEls[cur];
+    if (center && el && tabs) tabs.scrollTo?.({ left: el.offsetLeft - (tabs.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+}
+function goTab(k) { cur = k; buildBody(); body.scrollTop = 0; markTabs(true); }
 
 function renderMeta() {
     if (!hint) return;
@@ -212,25 +227,40 @@ function renderMeta() {
     const t = compute();
     pv.textContent = t || '(ว่าง ไม่ส่งอะไรให้ AI)';
     cnt.textContent = `${t.length} ตัวอักษร`;
+    updateTabs();
 }
 
 function rebuild() { const y = body.scrollTop; buildBody(); body.scrollTop = y; }
 
-function buildBody() {
-    const d = S().data;
-    body.replaceChildren(
+function pageNodes(k, d) {
+    switch (k) {
+    case 'spirit': return [section('วิญญาณยุทธ์', d.spirits, () => ({ id: uid(), n: '', note: S().data.spirits.length ? 'วิญญาณยุทธ์คู่' : 'หลัก', x: '', k: '' }), spiritCard,
+        'ใส่ได้มากกว่า 1 โดยเลือกหมายเหตุ ช่องคีย์เวิร์ด: เว้นว่าง = ส่งทักษะของวิญญาณนี้ทุกข้อความ / ใส่คำ = ส่งเมื่อมีคำนั้นในข้อความล่าสุด', rebuild)];
+    case 'ring': return ringSections(d);
+    case 'skill': return [section('ทักษะวิญญาณ', d.skills, () => ({ n: '', r: '', t: 1, sp: '', d: '', k: '', subs: [] }), skillCard)];
+    case 'bone': return [section('กระดูกวิญญาณ', d.bones, () => ({ p: BONES[0], x: '', y: '', ya: '', n: '', a: '', k: '' }), boneCard)];
+    case 'other': return [section('ทักษะอื่นๆ', d.others, () => ({ n: '', d: '', k: '' }), o => [inp(o, 'n', 'ชื่อทักษะ/เขตแดน/เทคนิค'), area(o, 'd', 'ผลของทักษะ'), inp(o, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')])];
+    case 'gear': return [section('อาวุธและอุปกรณ์', d.gear, () => ({ n: '', d: '', k: '' }), g => [inp(g, 'n', 'ชื่ออาวุธ/อุปกรณ์'), area(g, 'd', 'ความสามารถ'), inp(g, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')])];
+    case 'note': return [row('สถานะ/อื่นๆ', area(d, 'notes', 'เช่น บาดเจ็บ เงื่อนไขพิเศษ'))];
+    case 'set': {
+        const st = S();
+        return [
+            h('div', { class: 'ps-sh' }, 'ข้อความที่ส่งให้ AI ตอนนี้ (', cnt, ')'), pv,
+            h('div', { class: 'ps-opts' },
+                h('label', {}, 'ความลึกในแชท ', h('input', { type: 'number', min: '0', max: '20', value: String(st.depth), oninput: e => { st.depth = e.target.value; save(); } })),
+                h('label', {}, 'สแกนคีย์เวิร์ดย้อนหลัง ', h('input', { type: 'number', min: '1', max: '30', value: String(st.scanDepth), oninput: e => { st.scanDepth = e.target.value; save(); } }), ' ข้อความ'),
+                h('label', { class: 'ps-chk' }, h('input', { type: 'checkbox', checked: !!st.scan, onchange: e => { st.scan = e.target.checked; save(); } }), ' ให้ World Info สแกนข้อมูลนี้'),
+                h('button', { type: 'button', class: 'ps-reset', onclick: () => { if (confirm('ล้างข้อมูลผู้เล่นทั้งหมด?')) { st.data = D0(); save(); buildBody(); } } }, 'ล้างข้อมูล'))];
+    }
+    default: return [
         h('div', { class: 'ps-g3' }, row('ชื่อ', inp(d, 'name', 'ชื่อตัวละคร')), row('เพศ', sel(d, 'gender', ['ชาย', 'หญิง', 'อื่นๆ'].map(x => [x, x]))), row('อายุ (ปี)', inp(d, 'age', '6', 'number'))),
         row('ระดับพลังวิญญาณ', inp(d, 'level', '1-100', 'number')),
-        hint,
-        section('วิญญาณยุทธ์', d.spirits, () => ({ id: uid(), n: '', note: S().data.spirits.length ? 'วิญญาณยุทธ์คู่' : 'หลัก', x: '', k: '' }), spiritCard,
-            'ใส่ได้มากกว่า 1 โดยเลือกหมายเหตุ ช่องคีย์เวิร์ด: เว้นว่าง = ส่งทักษะของวิญญาณนี้ทุกข้อความ / ใส่คำ = ส่งเมื่อมีคำนั้นในข้อความล่าสุด', rebuild),
-        ...ringSections(d),
-        section('ทักษะวิญญาณ', d.skills, () => ({ n: '', r: '', t: 1, sp: '', d: '', k: '', subs: [] }), skillCard),
-        section('กระดูกวิญญาณ', d.bones, () => ({ p: BONES[0], x: '', y: '', ya: '', n: '', a: '', k: '' }), boneCard),
-        section('ทักษะอื่นๆ', d.others, () => ({ n: '', d: '', k: '' }), o => [inp(o, 'n', 'ชื่อทักษะ/เขตแดน/เทคนิค'), area(o, 'd', 'ผลของทักษะ'), inp(o, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')]),
-        section('อาวุธและอุปกรณ์', d.gear, () => ({ n: '', d: '', k: '' }), g => [inp(g, 'n', 'ชื่ออาวุธ/อุปกรณ์'), area(g, 'd', 'ความสามารถ'), inp(g, 'k', 'คีย์เวิร์ดเรียกใช้ คั่นด้วย , (เว้นว่าง = ส่งทุกข้อความ)')]),
-        row('สถานะ/อื่นๆ', area(d, 'notes', 'เช่น บาดเจ็บ เงื่อนไขพิเศษ'))
-    );
+        hint];
+    }
+}
+
+function buildBody() {
+    body.replaceChildren(...pageNodes(cur, S().data));
     renderMeta();
 }
 
@@ -242,7 +272,7 @@ function fit() {
 }
 function openPanel(v) {
     ov.classList.toggle('ps-open', v);
-    if (v) { fit(); buildBody(); body.scrollTop = 0; }
+    if (v) { fit(); buildBody(); body.scrollTop = 0; markTabs(true); }
 }
 
 /* ---------- ปุ่มลอย (กดค้างเพื่อย้าย) ---------- */
@@ -259,20 +289,14 @@ function init() {
     body = h('div', { class: 'ps-body' });
     const close = () => openPanel(false);
 
-    const foot = h('div', { class: 'ps-foot' },
-        h('details', {}, h('summary', {}, 'ข้อความที่ส่งให้ AI ตอนนี้ (', cnt, ')'), pv),
-        h('div', { class: 'ps-opts' },
-            h('label', {}, 'ความลึกในแชท ', h('input', { type: 'number', min: '0', max: '20', value: String(s.depth), oninput: e => { s.depth = e.target.value; save(); } })),
-            h('label', {}, 'สแกนคีย์เวิร์ดย้อนหลัง ', h('input', { type: 'number', min: '1', max: '30', value: String(s.scanDepth), oninput: e => { s.scanDepth = e.target.value; save(); } }), ' ข้อความ'),
-            h('label', { class: 'ps-chk' }, h('input', { type: 'checkbox', checked: !!s.scan, onchange: e => { s.scan = e.target.checked; save(); } }), ' ให้ World Info สแกนข้อมูลนี้'),
-            h('button', { type: 'button', class: 'ps-reset', onclick: () => { if (confirm('ล้างข้อมูลผู้เล่นทั้งหมด?')) { s.data = D0(); save(); buildBody(); } } }, 'ล้างข้อมูล')),
-        h('button', { type: 'button', class: 'ps-closebig', onclick: close }, 'ปิดหน้าต่าง'));
+    tabs = h('nav', { class: 'ps-tabs' }, TABS.map(([k, t]) => (tabEls[k] = h('button', { type: 'button', class: 'ps-tab', onclick: () => goTab(k) }, t, h('i', { class: 'ps-tn' })))));
+    tabs.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tabs.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
     const panel = h('div', { class: 'ps-panel' },
         h('div', { class: 'ps-head' }, h('b', {}, 'ข้อมูลผู้เล่น'),
             h('label', { class: 'ps-chk' }, h('input', { type: 'checkbox', checked: s.enabled, onchange: e => { s.enabled = e.target.checked; save(); } }), ' ส่งให้ AI'),
             h('button', { type: 'button', class: 'ps-close', 'aria-label': 'ปิด', onclick: close }, '✕')),
-        body, foot);
+        tabs, body);
     ov = h('div', { class: 'ps-ov', onclick: e => { if (e.target === ov) close(); } }, panel);
 
     fab = h('button', { class: 'ps-fab', type: 'button', title: 'ข้อมูลผู้เล่น (กดค้างเพื่อย้าย)', 'aria-label': 'ข้อมูลผู้เล่น' });

@@ -17,22 +17,21 @@
 /* ---------- ปุ่มลอย: วงแหวนวิญญาณสีขาว ---------- */
 .ps-fab {
     position: fixed; z-index: 3500;
-    width: 48px; height: 48px; padding: 0; margin: 0; cursor: pointer;
-    border: 0; border-radius: 50%;
-    background-color: transparent;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.32'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='24' cy='24' r='23' fill='url(%23g)'/%3E%3Cg transform='rotate(-24 24 24)' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cellipse cx='24' cy='24' rx='19' ry='7.5' stroke-width='3.2'/%3E%3Cellipse cx='24' cy='24' rx='19' ry='7.5' stroke-width='6.5' stroke-opacity='.22'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%23fff'/%3E%3C/svg%3E");
-    background-size: 100% 100%; background-repeat: no-repeat; background-position: center;
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, .85)) drop-shadow(0 2px 6px rgba(0, 0, 0, .55));
+    width: 42px; height: 42px; padding: 0; margin: 0; cursor: pointer; border: 0; border-radius: 50%;
+    background-color: rgba(6, 11, 24, .55);
+    background-image: url("data:image/png;base64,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");
+    background-size: 118% 118%; background-repeat: no-repeat; background-position: center;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 3px 10px rgba(0, 0, 0, .5);
     touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-    animation: ps-pulse 3s ease-in-out infinite;
+    animation: ps-pulse 3.4s ease-in-out infinite;
     transition: transform .18s ease, opacity .18s ease;
 }
 .ps-fab:active { transform: scale(.92); }
-.ps-fab.ps-drag { transform: scale(1.18); opacity: .92; filter: drop-shadow(0 0 12px #fff) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.ps-fab.ps-drag { transform: scale(1.18); opacity: .92; box-shadow: 0 0 14px rgba(255, 255, 255, .8), 0 6px 12px rgba(0, 0, 0, .6); }
 @keyframes ps-pulse {
-    0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .6)) drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
-    50% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .95)) drop-shadow(0 2px 6px rgba(0, 0, 0, .55)); }
+    0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 0 4px rgba(255, 255, 255, .25), 0 3px 10px rgba(0, 0, 0, .5); }
+    50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 0 12px rgba(255, 255, 255, .6), 0 3px 10px rgba(0, 0, 0, .5); }
 }
 
 /* ---------- ฉากหลัง: แถบเลื่อนลงมาจากด้านบนของจอ ---------- */
@@ -46,9 +45,9 @@
 
 .ps-panel {
     position: relative; display: flex; flex-direction: column;
-    width: min(640px, 100%); max-height: min(100%, max(250px, 60%)); overflow: hidden;
-    color: var(--ps-text); font-size: 14px; line-height: 1.45;
-    border-radius: 0 0 16px 16px; border: 1px solid rgba(212, 176, 106, .6); border-top-width: 2px;
+    width: min(500px, 100%); max-height: min(100%, max(210px, 50%)); overflow: hidden;
+    color: var(--ps-text); font-size: 13px; line-height: 1.4;
+    border-radius: 0 0 14px 14px; border: 1px solid rgba(212, 176, 106, .55); border-top-width: 2px;
     background:
         radial-gradient(120% 70% at 50% -10%, rgba(91, 151, 240, .22), transparent 62%),
         linear-gradient(180deg, #111d38 0%, var(--ps-bg) 60%, #0a1120 100%);
@@ -64,27 +63,27 @@
 
 /* ---------- หัวแถบ ---------- */
 .ps-head {
-    position: relative; display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 10px 6px 14px;
+    position: relative; display: flex; align-items: center; gap: 8px; flex: none; padding: 5px 8px 3px 12px;
 }
 .ps-head b {
-    flex: 1; min-width: 0; font-family: var(--ps-serif); font-size: 15px; font-weight: 700; letter-spacing: .02em;
+    flex: 1; min-width: 0; font-family: var(--ps-serif); font-size: 13.5px; font-weight: 700; letter-spacing: .02em;
     color: var(--ps-gold2); text-shadow: 0 0 12px rgba(212, 176, 106, .45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ps-head b::before { content: '◈'; margin-right: 7px; color: var(--ps-blue); text-shadow: 0 0 9px var(--ps-blue); }
 .ps-head .ps-chk {
-    padding: 3px 10px; border-radius: 999px; font-size: 12.5px; white-space: nowrap;
+    padding: 2px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap;
     border: 1px solid rgba(91, 151, 240, .4); background: rgba(91, 151, 240, .1);
 }
 .ps-close {
-    flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1;
+    flex: none; width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1;
     color: var(--ps-gold2); background: rgba(7, 13, 26, .6); border: 1px solid rgba(212, 176, 106, .55);
 }
 .ps-close:hover { background: rgba(212, 176, 106, .18); box-shadow: 0 0 10px rgba(212, 176, 106, .4); }
 
 /* ---------- แถบแท็บ (เลื่อนซ้ายขวา กดเปลี่ยนหน้า) ---------- */
 .ps-tabs {
-    position: relative; flex: none; display: flex; gap: 6px; padding: 2px 12px 8px; overflow-x: auto; overflow-y: hidden;
+    position: relative; flex: none; display: flex; gap: 5px; padding: 2px 10px 6px; overflow-x: auto; overflow-y: hidden;
     overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scrollbar-width: none;
 }
 .ps-tabs::-webkit-scrollbar { display: none; }
@@ -93,8 +92,8 @@
     background: linear-gradient(90deg, transparent, var(--ps-gold), transparent);
 }
 .ps-tab {
-    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; margin: 0; cursor: pointer;
-    scroll-snap-align: center; white-space: nowrap; font-family: inherit; font-size: 13px; line-height: 1.2;
+    flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; margin: 0; cursor: pointer;
+    scroll-snap-align: center; white-space: nowrap; font-family: inherit; font-size: 12px; line-height: 1.2;
     color: var(--ps-mute); border-radius: 999px; border: 1px solid rgba(212, 176, 106, .32); background: rgba(212, 176, 106, .05);
     transition: background .15s, color .15s, box-shadow .15s;
 }
@@ -104,7 +103,7 @@
     background: linear-gradient(180deg, #f6e1ab, #c79c4f); box-shadow: 0 0 12px rgba(212, 176, 106, .45);
 }
 .ps-tn {
-    min-width: 17px; padding: 0 5px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 17px; text-align: center;
+    min-width: 15px; padding: 0 4px; border-radius: 8px; font-style: normal; font-size: 10.5px; line-height: 15px; text-align: center;
     color: var(--ps-text); background: rgba(91, 151, 240, .3);
 }
 .ps-tn:empty { display: none; }
@@ -113,22 +112,22 @@
 /* ---------- เนื้อหาของหน้า ---------- */
 .ps-body {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    display: flex; flex-direction: column; gap: 12px; padding: 10px 12px 14px;
+    display: flex; flex-direction: column; gap: 9px; padding: 8px 10px 10px;
     scrollbar-width: thin; scrollbar-color: rgba(212, 176, 106, .55) transparent;
 }
 .ps-body::-webkit-scrollbar { width: 6px; }
 .ps-body::-webkit-scrollbar-thumb { background: rgba(212, 176, 106, .5); border-radius: 6px; }
 
-.ps-g3 { display: grid; grid-template-columns: 1.7fr .9fr .8fr; gap: 10px; }
+.ps-g3 { display: grid; grid-template-columns: 1.7fr .9fr .8fr; gap: 8px; }
 .ps-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; }
-.ps-f > span { font-size: 12px; letter-spacing: .03em; color: var(--ps-gold); }
-.ps-hint { font-size: 12px; line-height: 1.55; color: var(--ps-mute); }
+.ps-f > span { font-size: 11.5px; letter-spacing: .03em; color: var(--ps-gold); }
+.ps-hint { font-size: 11.5px; line-height: 1.5; color: var(--ps-mute); }
 
 /* ---------- หมวด ---------- */
-.ps-sec { display: flex; flex-direction: column; gap: 8px; }
+.ps-sec { display: flex; flex-direction: column; gap: 6px; }
 .ps-sh {
     display: flex; align-items: center; gap: 9px;
-    font-family: var(--ps-serif); font-size: 14.5px; font-weight: 700; color: var(--ps-gold2);
+    font-family: var(--ps-serif); font-size: 13px; font-weight: 700; color: var(--ps-gold2);
     text-shadow: 0 0 10px rgba(212, 176, 106, .3);
 }
 .ps-sh::before { content: '◆'; font-size: 9px; color: var(--ps-gold); }
@@ -136,58 +135,58 @@
 
 /* ---------- การ์ดรายการ ---------- */
 .ps-card {
-    position: relative; display: flex; flex-direction: column; gap: 8px; padding: 11px;
-    border-radius: 11px; border: 1px solid rgba(91, 151, 240, .26); border-left: 3px solid var(--ps-gold);
+    position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px;
+    border-radius: 10px; border: 1px solid rgba(91, 151, 240, .26); border-left: 3px solid var(--ps-gold);
     background: linear-gradient(160deg, rgba(28, 46, 86, .78), rgba(14, 25, 49, .88));
     box-shadow: 0 3px 10px rgba(0, 0, 0, .3);
 }
-.ps-card + .ps-card { margin-top: 9px; }
-.ps-card > .ps-x + * { width: calc(100% - 54px); }
+.ps-card + .ps-card { margin-top: 6px; }
+.ps-card > .ps-x + * { width: calc(100% - 46px); }
 .ps-card:has(> .ps-line > .ps-hint) { /* วงแหวนเทพ (วงที่ 10) */
     border-left-color: var(--ps-gold2); border-color: rgba(241, 215, 154, .7);
     background: linear-gradient(160deg, rgba(60, 46, 20, .55), rgba(20, 28, 56, .92));
     box-shadow: 0 0 16px rgba(212, 176, 106, .3), 0 3px 10px rgba(0, 0, 0, .35);
 }
 .ps-x {
-    position: absolute; top: 9px; right: 9px; z-index: 1; min-height: 28px; padding: 3px 11px; cursor: pointer;
-    font-size: 12px; color: #ffb0b4; border-radius: 999px;
+    position: absolute; top: 7px; right: 7px; z-index: 1; min-height: 24px; padding: 2px 9px; cursor: pointer;
+    font-size: 11px; color: #ffb0b4; border-radius: 999px;
     border: 1px solid rgba(224, 100, 106, .5); background: rgba(224, 100, 106, .12);
 }
 .ps-x:hover { background: rgba(224, 100, 106, .28); }
 
-.ps-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.ps-line > b { flex: none; font-family: var(--ps-serif); font-size: 13.5px; color: var(--ps-gold2); white-space: nowrap; }
+.ps-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ps-line > b { flex: none; font-family: var(--ps-serif); font-size: 12.5px; color: var(--ps-gold2); white-space: nowrap; }
 .ps-line > .ps-hint { margin-left: auto; padding: 1px 9px; border-radius: 999px; color: var(--ps-gold2); border: 1px solid rgba(212, 176, 106, .5); background: rgba(212, 176, 106, .1); }
 
-.ps-subs { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; padding-left: 10px; border-left: 2px dotted rgba(212, 176, 106, .45); }
-.ps-sub { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 9px; background: rgba(5, 10, 20, .45); border: 1px solid rgba(91, 151, 240, .22); }
+.ps-subs { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; padding-left: 8px; border-left: 2px dotted rgba(212, 176, 106, .45); }
+.ps-sub { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 8px; background: rgba(5, 10, 20, .45); border: 1px solid rgba(91, 151, 240, .22); }
 
 /* ---------- ช่องกรอก ---------- */
 .ps-panel input:not([type="checkbox"]), .ps-panel select, .ps-panel textarea {
-    width: 100%; min-width: 0; margin: 0; padding: 9px 11px; font: inherit; font-size: 16px; color: var(--ps-text);
-    border-radius: 9px; border: 1px solid rgba(143, 163, 199, .3); background: rgba(6, 11, 22, .72);
+    width: 100%; min-width: 0; margin: 0; padding: 5px 9px; font: inherit; font-size: 13px; line-height: 1.35; color: var(--ps-text);
+    border-radius: 8px; border: 1px solid rgba(143, 163, 199, .3); background: rgba(6, 11, 22, .72);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); outline: none; transition: border-color .15s, box-shadow .15s;
 }
-.ps-panel textarea { min-height: 66px; resize: vertical; line-height: 1.5; }
+.ps-panel textarea { min-height: 50px; resize: vertical; line-height: 1.45; }
 .ps-panel input::placeholder, .ps-panel textarea::placeholder { color: #6d7f9f; }
 .ps-panel input:not([type="checkbox"]):focus, .ps-panel select:focus, .ps-panel textarea:focus {
     border-color: var(--ps-gold); box-shadow: 0 0 0 3px rgba(212, 176, 106, .2);
 }
 .ps-panel select {
-    appearance: none; -webkit-appearance: none; padding-right: 30px; cursor: pointer;
+    appearance: none; -webkit-appearance: none; padding-right: 26px; cursor: pointer;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d4b06a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 11px center; background-size: 12px 8px;
+    background-repeat: no-repeat; background-position: right 9px center; background-size: 10px 7px;
 }
 .ps-panel select option { background: var(--ps-bg); color: var(--ps-text); }
-.ps-panel .ps-line > input:not([type="checkbox"]), .ps-panel .ps-line > select { width: auto; flex: 1 1 130px; }
-.ps-panel input[type="checkbox"] { accent-color: var(--ps-gold); width: 16px; height: 16px; margin: 0; }
+.ps-panel .ps-line > input:not([type="checkbox"]), .ps-panel .ps-line > select { width: auto; flex: 1 1 110px; }
+.ps-panel input[type="checkbox"] { accent-color: var(--ps-gold); width: 15px; height: 15px; margin: 0; }
 .ps-panel input.ps-need { border-color: var(--ps-red); box-shadow: 0 0 0 3px rgba(224, 100, 106, .22); }
 .ps-chk { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; color: var(--ps-text); }
 
 /* ---------- ปุ่มเพิ่ม ---------- */
 .ps-add {
-    width: 100%; padding: 10px; cursor: pointer; font-size: 14px; letter-spacing: .02em; color: var(--ps-gold2);
-    border-radius: 11px; border: 1px dashed rgba(212, 176, 106, .65); background: rgba(212, 176, 106, .07);
+    width: 100%; padding: 6px; cursor: pointer; font-size: 12.5px; letter-spacing: .02em; color: var(--ps-gold2);
+    border-radius: 9px; border: 1px dashed rgba(212, 176, 106, .65); background: rgba(212, 176, 106, .07);
     transition: background .15s, box-shadow .15s;
 }
 .ps-add:hover { background: rgba(212, 176, 106, .16); box-shadow: 0 0 12px rgba(212, 176, 106, .25); }
@@ -195,25 +194,29 @@
 
 /* ---------- หน้า "ตั้งค่า" ---------- */
 .ps-pv {
-    margin: 0; padding: 10px; max-height: 34vh; overflow: auto; border-radius: 9px;
-    font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #bcd0f5;
+    margin: 0; padding: 8px; max-height: 30vh; overflow: auto; border-radius: 8px;
+    font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #bcd0f5;
     white-space: pre-wrap; word-break: break-word; background: #050a14; border: 1px solid rgba(91, 151, 240, .28);
 }
-.ps-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; color: var(--ps-mute); }
+.ps-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--ps-mute); }
 .ps-opts > label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
-.ps-opts input[type="number"] { width: 64px; padding: 6px 8px; font-size: 14px; }
+.ps-opts input[type="number"] { width: 58px; padding: 3px 7px; }
 .ps-reset {
-    margin-left: auto; padding: 5px 12px; cursor: pointer; font-size: 12.5px; color: #ffb0b4;
+    margin-left: auto; padding: 3px 10px; cursor: pointer; font-size: 12px; color: #ffb0b4;
     border-radius: 999px; border: 1px solid rgba(224, 100, 106, .5); background: rgba(224, 100, 106, .1);
 }
 .ps-reset:hover { background: rgba(224, 100, 106, .25); }
 
 /* ---------- มือถือ ---------- */
 @media (max-width: 480px) {
-    .ps-ov { padding: 4px 4px 0; }
-    .ps-body { padding: 8px 10px 12px; gap: 10px; }
+    .ps-ov { padding: 3px 3px 0; }
+    .ps-body { padding: 7px 8px 9px; gap: 8px; }
     .ps-g3 { grid-template-columns: 1fr 1fr; }
     .ps-g3 > :first-child { grid-column: 1 / -1; }
+}
+/* iOS Safari ซูมหน้าเมื่อโฟกัสช่องที่ตัวอักษรเล็กกว่า 16px จึงเพิ่มเฉพาะบน iOS */
+@supports (-webkit-touch-callout: none) {
+    .ps-panel input:not([type="checkbox"]), .ps-panel select, .ps-panel textarea { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .ps-fab, .ps-panel, .ps-ov.ps-open { animation: none; }
